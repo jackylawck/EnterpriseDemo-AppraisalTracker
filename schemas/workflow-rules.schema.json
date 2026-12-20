@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/jackylawck/EnterpriseDemo-AppraisalTracker/main/schemas/workflow-rules.schema.json",
+  "title": "AppraisalTracker Workflow Rules Schema",
+  "description": "v1.1.1 — Defines the 3-step appraisal state machine, canonical status and SLA labels aligned with AppraisalTracker_Template.xlsx, explicit contradiction rules (C01–C03), and reminder cooldown thresholds.",
+  "type": "object",
+  "required": [
+    "form_code",
+    "version",
+    "due_soon_threshold_days",
+    "reminder_cooldown_days",
+    "active_cycle_statuses",
+    "stages",
+    "completed_label",
+    "contradiction_label",
+    "contradiction_rules",
+    "sla_labels"
+  ],
+  "properties": {
+    "form_code": {
+      "type": "string",
+      "const": "Demo-Form-AT01"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "due_soon_threshold_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 7
+    },
+    "reminder_cooldown_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "default": 7
+    },
+    "active_cycle_statuses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Exempt",
+          "Pending"
+        ]
+      },
+      "default": [
+        "Active"
+      ],
+      "description": "Default v1.1.1 policy includes only Active records; configurable without modifying the schema."
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "order",
+          "flag_field",
+          "due_date_field",
+          "pending_label",
+          "follow_up_owner_role"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "flag_field": {
+            "type": "string",
+            "enum": [
+              "SelfReview_Done",
+              "ManagerRating_Done",
+              "EmployeeAck_Done"
+            ]
+          },
+          "due_date_field": {
+            "type": "string",
+            "enum": [
+              "SelfReview_DueDate",
+              "ManagerRating_DueDate",
+              "EmployeeAck_DueDate"
+            ]
+          },
+          "pending_label": {
+            "type": "string",
+            "enum": [
+              "① 待員工自評",
+              "② 待主管評分",
+              "③ 待員工確認"
+            ]
+          },
+          "follow_up_owner_role": {
+            "type": "string",
+            "enum": [
+              "Employee",
+              "Reviewer"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "completed_label": {
+      "type": "string",
+      "const": "3/3 完成"
+    },
+    "contradiction_label": {
+      "type": "string",
+      "const": "⚠ 狀態矛盾"
+    },
+    "contradiction_rules": {
+      "type": "array",
+      "minItems": 3,
+      "description": "Canonical contradiction rule set (C01–C03) for the 3-step sequential appraisal state machine.",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "description",
+          "condition_fields"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^C[0-9]{2}$",
+            "description": "Rule identifier formatted as C01, C02, C03, etc."
+          },
+          "description": {
+            "type": "string"
+          },
+          "condition_fields": {
+            "type": "object",
+            "minProperties": 2,
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sla_labels": {
+      "type": "object",
+      "required": [
+        "not_due",
+        "due_soon",
+        "overdue",
+        "completed",
+        "check_data",
+        "not_applicable"
+      ],
+      "properties": {
+        "not_due": {
+          "type": "string",
+          "const": "Not Due"
+        },
+        "due_soon": {
+          "type": "string",
+          "const": "Due Soon"
+        },
+        "overdue": {
+          "type": "string",
+          "const": "Overdue"
+        },
+        "completed": {
+          "type": "string",
+          "const": "Completed"
+        },
+        "check_data": {
+          "type": "string",
+          "const": "Check Data"
+        },
+        "not_applicable": {
+          "type": "string",
+          "const": "N/A"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "form_code": "Demo-Form-AT01",
+      "version": "1.1.1",
+      "due_soon_threshold_days": 7,
+      "reminder_cooldown_days": 7,
+      "active_cycle_statuses": [
+        "Active"
+      ],
+      "stages": [
+        {
+          "order": 1,
+          "flag_field": "SelfReview_Done",
+          "due_date_field": "SelfReview_DueDate",
+          "pending_label": "① 待員工自評",
+          "follow_up_owner_role": "Employee"
+        },
+        {
+          "order": 2,
+          "flag_field": "ManagerRating_Done",
+          "due_date_field": "ManagerRating_DueDate",
+          "pending_label": "② 待主管評分",
+          "follow_up_owner_role": "Reviewer"
+        },
+        {
+          "order": 3,
+          "flag_field": "EmployeeAck_Done",
+          "due_date_field": "EmployeeAck_DueDate",
+          "pending_label": "③ 待員工確認",
+          "follow_up_owner_role": "Employee"
+        }
+      ],
+      "completed_label": "3/3 完成",
+      "contradiction_label": "⚠ 狀態矛盾",
+      "contradiction_rules": [
+        {
+          "rule_id": "C01",
+          "description": "Manager rated before employee submitted self-review",
+          "condition_fields": {
+            "SelfReview_Done": false,
+            "ManagerRating_Done": true
+          }
+        },
+        {
+          "rule_id": "C02",
+          "description": "Employee acknowledged before manager submitted rating",
+          "condition_fields": {
+            "ManagerRating_Done": false,
+            "EmployeeAck_Done": true
+          }
+        },
+        {
+          "rule_id": "C03",
+          "description": "Employee acknowledged before self-review submitted",
+          "condition_fields": {
+            "SelfReview_Done": false,
+            "EmployeeAck_Done": true
+          }
+        }
+      ],
+      "sla_labels": {
+        "not_due": "Not Due",
+        "due_soon": "Due Soon",
+        "overdue": "Overdue",
+        "completed": "Completed",
+        "check_data": "Check Data",
+        "not_applicable": "N/A"
+      }
+    }
+  ],
+  "additionalProperties": false
+}
