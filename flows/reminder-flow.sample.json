@@ -1,0 +1,105 @@
+{
+  "name": "AppraisalTracker-WeeklyReminder-Sample",
+  "reference_form_code": "Demo-Form-AT01",
+  "version": "1.1.1",
+  "importable": false,
+  "note": "NON-IMPORTABLE pseudo-definition for reference only. Conditions illustrate logical intent rather than native Power Automate WDL expressions. Assumes recipient email/UPN is resolved via Microsoft 365 directory lookup using Employee_ID / Reviewer_ID from ActionList_ByEmployee.",
+  "environment": {
+    "sharepoint_site_url": "https://demo-tenant.sharepoint.com/sites/hr-demo",
+    "workbook_path": "/Shared Documents/AppraisalTracker/AppraisalTracker_Template.xlsx",
+    "source_worksheet": "ActionList_ByEmployee",
+    "hr_coordinator_email": "hr-ops@companydemo.com"
+  },
+  "required_source_columns": [
+    "Employee_ID",
+    "Employee_Name",
+    "Reviewer_ID",
+    "Reviewer_Name",
+    "Dept",
+    "Reviewer_Type",
+    "Cycle_Status",
+    "Status_Flag",
+    "Days_Overdue",
+    "SLA_Status",
+    "Last_Reminder_Date",
+    "Follow_Up_Owner"
+  ],
+  "parameters": {
+    "due_soon_threshold_days": 7,
+    "reminder_cooldown_days": 7
+  },
+  "trigger": {
+    "type": "Recurrence",
+    "frequency": "Week",
+    "interval": 1,
+    "schedule": {
+      "weekDays": [
+        "Monday"
+      ],
+      "hours": [
+        "9"
+      ],
+      "minutes": [
+        0
+      ],
+      "timeZone": "China Standard Time"
+    }
+  },
+  "actions": [
+    {
+      "step": 1,
+      "name": "Read_ActionList_Active_Records",
+      "connector": "Excel Online (Business)",
+      "source": "ActionList_ByEmployee",
+      "filter_logic": "Cycle_Status == 'Active'"
+    },
+    {
+      "step": 2,
+      "name": "Alert_HR_On_Contradictions_First",
+      "filter_logic": "Status_Flag == '⚠ 狀態矛盾' OR SLA_Status == 'Check Data'",
+      "action": "Send_Email_Summary",
+      "to": "hr-ops@companydemo.com",
+      "subject": "[Demo-Form-AT01] Data Check Required: Contradictory or Incomplete Appraisal Records",
+      "note": "Contradictions and Check Data records are routed exclusively to HR and excluded from staff/manager reminders in Step 3."
+    },
+    {
+      "step": 3,
+      "name": "Filter_SLA_And_Cooldown",
+      "filter_logic": "(SLA_Status == 'Due Soon' OR SLA_Status == 'Overdue') AND Status_Flag != '⚠ 狀態矛盾' AND SLA_Status != 'Check Data' AND (Last_Reminder_Date == null OR days_since(Last_Reminder_Date) >= reminder_cooldown_days)",
+      "note": "Prevents weekly spam for Not Due records, skips recently reminded cases, and blocks reminders on contradictory or incomplete data."
+    },
+    {
+      "step": 4,
+      "name": "Resolve_Recipient_And_Dispatch",
+      "lookup_method": "Office 365 Users directory lookup via Employee_ID (employee stages) or Reviewer_ID (manager stage)",
+      "branches": [
+        {
+          "stage": "① 待員工自評",
+          "lookup_key": "Employee_ID",
+          "recipient_example": "user@companydemo.com",
+          "subject": "[Demo-Form-AT01] Reminder: Self-Review Due Soon / Overdue"
+        },
+        {
+          "stage": "② 待主管評分",
+          "lookup_key": "Reviewer_ID",
+          "recipient_example": "reviewer@companydemo.com",
+          "subject": "[Demo-Form-AT01] Reminder: Pending Manager Rating"
+        },
+        {
+          "stage": "③ 待員工確認",
+          "lookup_key": "Employee_ID",
+          "recipient_example": "user@companydemo.com",
+          "subject": "[Demo-Form-AT01] Reminder: Appraisal Acknowledgement Pending"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "name": "Update_Reminder_Date_And_Notify_HR",
+      "actions": [
+        "Update Last_Reminder_Date on ActionList_ByEmployee for dispatched records",
+        "Send dispatch summary to hr-ops@companydemo.com"
+      ]
+    }
+  ]
+}
