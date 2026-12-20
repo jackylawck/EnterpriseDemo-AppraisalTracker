@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/jackylawck/EnterpriseDemo-AppraisalTracker/main/schemas/raw-export.schema.json",
+  "title": "AppraisalTracker Raw Export Schema",
+  "description": "v1.1.1 — Standardized schema for the single RawExport table (Demo-Form-AT01). Synthetic data only; contains no salary, warning, or personally identifiable information. Operational follow-up fields (Last_Reminder_Date, Follow_Up_Owner) belong in ActionList_ByEmployee, not RawExport.",
+  "type": "object",
+  "required": [
+    "Employee_ID",
+    "Employee_Name",
+    "Dept",
+    "Cycle_Status"
+  ],
+  "properties": {
+    "Employee_ID": {
+      "type": "string",
+      "pattern": "^EMP-[0-9]{3,}$",
+      "description": "Synthetic employee identifier. Used as lookup key for M365 directory email/UPN routing."
+    },
+    "Employee_Name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Synthetic display name for the appraisee."
+    },
+    "Reviewer_ID": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^EMP-[0-9]{3,}$",
+      "description": "Synthetic employee identifier for the assigned reviewer. Required when Cycle_Status is Active."
+    },
+    "Reviewer_Name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Synthetic display name for the assigned reviewer. Required when Cycle_Status is Active."
+    },
+    "Dept": {
+      "type": "string",
+      "enum": [
+        "OPS",
+        "ENG",
+        "FIN",
+        "SALES",
+        "HR",
+        "ADMIN"
+      ],
+      "description": "Generic department code for the appraisee."
+    },
+    "Reviewer_Type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "Line Manager",
+        "Cross-Dept",
+        "Exec",
+        "HR",
+        null
+      ],
+      "description": "Role relationship between reviewer and appraisee. Required when Cycle_Status is Active."
+    },
+    "Cycle_Status": {
+      "type": "string",
+      "enum": [
+        "Active",
+        "Exempt",
+        "Pending"
+      ],
+      "description": "Eligibility status for the current appraisal cycle. Only Active records enter default v1.1.1 progress calculations."
+    },
+    "SelfReview_DueDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Target due date (YYYY-MM-DD) for step 1. Required for Active records; nullable for Exempt/Pending."
+    },
+    "ManagerRating_DueDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Target due date (YYYY-MM-DD) for step 2. Required for Active records; nullable for Exempt/Pending."
+    },
+    "EmployeeAck_DueDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Target due date (YYYY-MM-DD) for step 3. Required for Active records; nullable for Exempt/Pending."
+    },
+    "SelfReview_Done": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "TRUE if the employee has submitted self-review. Required boolean for Active records."
+    },
+    "ManagerRating_Done": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "TRUE if the reviewer has completed and submitted the rating. Required boolean for Active records."
+    },
+    "EmployeeAck_Done": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "TRUE if the employee has acknowledged the appraisal outcome. Required boolean for Active records."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "Cycle_Status": {
+            "const": "Active"
+          }
+        },
+        "required": [
+          "Cycle_Status"
+        ]
+      },
+      "then": {
+        "required": [
+          "Reviewer_ID",
+          "Reviewer_Name",
+          "Reviewer_Type",
+          "SelfReview_DueDate",
+          "ManagerRating_DueDate",
+          "EmployeeAck_DueDate",
+          "SelfReview_Done",
+          "ManagerRating_Done",
+          "EmployeeAck_Done"
+        ],
+        "properties": {
+          "Reviewer_ID": {
+            "type": "string",
+            "pattern": "^EMP-[0-9]{3,}$"
+          },
+          "Reviewer_Name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Reviewer_Type": {
+            "type": "string",
+            "enum": [
+              "Line Manager",
+              "Cross-Dept",
+              "Exec",
+              "HR"
+            ]
+          },
+          "SelfReview_DueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ManagerRating_DueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "EmployeeAck_DueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "SelfReview_Done": {
+            "type": "boolean"
+          },
+          "ManagerRating_Done": {
+            "type": "boolean"
+          },
+          "EmployeeAck_Done": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "Employee_ID": "EMP-001",
+      "Employee_Name": "Henry Cheung",
+      "Reviewer_ID": "EMP-907",
+      "Reviewer_Name": "Victor Kwok",
+      "Dept": "ENG",
+      "Reviewer_Type": "Exec",
+      "Cycle_Status": "Active",
+      "SelfReview_DueDate": "2026-12-10",
+      "ManagerRating_DueDate": "2026-12-24",
+      "EmployeeAck_DueDate": "2026-12-29",
+      "SelfReview_Done": true,
+      "ManagerRating_Done": true,
+      "EmployeeAck_Done": false
+    },
+    {
+      "Employee_ID": "EMP-012",
+      "Employee_Name": "Diana Wong",
+      "Reviewer_ID": null,
+      "Reviewer_Name": null,
+      "Dept": "FIN",
+      "Reviewer_Type": null,
+      "Cycle_Status": "Exempt",
+      "SelfReview_DueDate": null,
+      "ManagerRating_DueDate": null,
+      "EmployeeAck_DueDate": null,
+      "SelfReview_Done": null,
+      "ManagerRating_Done": null,
+      "EmployeeAck_Done": null
+    }
+  ],
+  "additionalProperties": false
+}
