@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-HK" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f4c81'/%3E%3Ctext x='16' y='22' font-size='15' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EAT%3C/text%3E%3C/svg%3E">
+
+  <!-- SEO Core Meta -->
+  <title>中小企績效評核進度追蹤工具 | EnterpriseDemo-AppraisalTracker</title>
+  <meta name="description" content="無需額外授權、純規則驅動（非 AI）的中小企績效評核進度追蹤與事中監察參考實作。透過 3 步閉環狀態機、前後矛盾自動攔截、責任分流與催辦冷卻控制，附 50 人互動沙盒與無 VBA Excel 範本。">
+  <meta name="keywords" content="EnterpriseDemo-AppraisalTracker, 績效評核進度追蹤, 事中監察, Concurrent Control, HR Operations, Appraisal Follow-Up Tracker, State Machine Validation, JSON Schema, ISO 27001, ISO 27701, HK PDPO Cap 486">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="google-site-verification" content="JZ5UohX-CcP_fQV0_DI9VadkKY4ZoTTkUifL88-fIcY">
+  <link rel="canonical" href="https://jackylawck.github.io/EnterpriseDemo-AppraisalTracker/">
+
+  <!-- Author Metadata (Hidden from visible UI, preserved for search indexing) -->
+  <meta name="author" content="羅子淇 (Jacky Law)">
+  <meta property="article:author" content="羅子淇 (Jacky Law)">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jackylawck.github.io/EnterpriseDemo-AppraisalTracker/">
+  <meta property="og:title" content="中小企績效評核進度追蹤工具 | EnterpriseDemo-AppraisalTracker">
+  <meta property="og:description" content="無需額外授權、純規則驅動（非 AI）的中小企績效評核進度追蹤工具。內建 50 人合成示範沙盒、8 項前置資料品質檢查、矛盾攔截與無巨集 Excel 範本。">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="Enterprise Demo Framework">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0f4c81">
+
+  <!-- Strict Zero-Inline, Zero-External-Request CSP -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
+
+  <!-- Modular Local Assets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/i18n.js" defer></script>
+  <script src="assets/js/rule-engine.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+
+  <!-- Structured Data (JSON-LD: SoftwareApplication + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://jackylawck.github.io/EnterpriseDemo-AppraisalTracker/#org",
+        "name": "Enterprise Demo Framework",
+        "url": "https://github.com/jackylawck"
+      },
+      {
+        "@type": "Person",
+        "@id": "https://github.com/jackylawck/#author",
+        "name": "羅子淇 (Jacky Law)",
+        "url": "https://github.com/jackylawck"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://jackylawck.github.io/EnterpriseDemo-AppraisalTracker/#software",
+        "name": "EnterpriseDemo-AppraisalTracker",
+        "alternateName": "績效評核進度追蹤工具",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web Browser, Microsoft Excel",
+        "softwareVersion": "1.1.1",
+        "author": { "@id": "https://github.com/jackylawck/#author" },
+        "publisher": { "@id": "https://jackylawck.github.io/EnterpriseDemo-AppraisalTracker/#org" },
+        "description": "Zero-dependency, deterministic non-AI reference template for tracking multi-step annual appraisal workflows (concurrent control), featuring a 3-step state machine, C01-C03 contradiction detection, role-specific follow-up queues, SLA cooldown rules, and a macro-free Excel workbook.",
+        "license": "https://opensource.org/licenses/MIT"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What problem does EnterpriseDemo-AppraisalTracker solve for SMEs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It helps HR teams and managers in 50-500 staff organizations turn raw TRUE/FALSE HRIS or Forms exports into clear follow-up queues, separating employee pending steps from manager pending steps, flagging contradictory records before sending reminders, and tracking stage-specific due dates without extra BI licenses."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this appraisal tracker use AI or fall under the EU AI Act / ISO 42001?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The core template relies exclusively on deterministic Excel formulas and JSON Schema rules with zero machine learning or generative AI models. AI-specific frameworks such as the EU AI Act and ISO/IEC 42001:2023 are not applicable to the core template."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge">EnterpriseDemo</span>
+        <span class="brand-title" data-i18n="brandTitle">績效評核進度追蹤工具</span>
+      </div>
+      <nav class="controls" aria-label="Language Switcher">
+        <button type="button" id="langToggle" class="btn-outline">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero: Plain Management Value First, Technical Context Underneath -->
+    <section class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">中小企績效評核事中監察・非 AI 確定性參考範本（Demo-Form-AT01・v1.1.1）</p>
+      <h1 data-i18n="heroTitle">一眼看清評核卡在哪一步：不催錯人、先攔錯漏資料、準時收齊進度</h1>
+      <p class="lead" data-i18n="heroLead">
+        許多中小型企業在年度評核期間只能從現有系統匯出簡單的 TRUE／FALSE 進度表，結果容易分不清「該催員工還是催主管」、漏算豁免名單，甚至未查出系統匯入矛盾就重複發信。本工具無需額外購買 BI 授權，也不含任何 AI 模型，以標準 3 步閉環與自動資料檢核，協助 HR 與管理層在評核期間即時掌握瓶頸並有序跟進。
+      </p>
+
+      <div class="badge-bar" aria-label="Architecture highlights">
+        <span class="chip chip-blue" data-i18n="chipArch">中小企輕量架構・無需額外授權</span>
+        <span class="chip chip-green" data-i18n="chipControl">參考設計：ISO 27001 / 27701</span>
+        <span class="chip chip-neutral" data-i18n="chipNonAi">確定性規則引擎・非 AI</span>
+        <span class="chip chip-amber" data-i18n="chipCsp">Strict CSP・零對外傳輸</span>
+      </div>
+    </section>
+
+    <!-- Surface Layer: Plain Pain Points vs Practical Controls -->
+    <section class="grid-two" aria-label="Problem and solution comparison">
+      <article class="card card-muted">
+        <h2 data-i18n="painTitle">評核期間最常見的三個跟進困擾</h2>
+        <ul class="clean-list">
+          <li data-i18n="pain1">把「員工未交自評」誤算成主管延誤：直接用總人數減已完成人數追數，容易令前線主管反感，亦耗費 HR 核對時間。</li>
+          <li data-i18n="pain2">只看完成百分比，忽略時間與異常：看不到誰已逾期、誰快到期，更難發現「員工未自評但系統顯示主管已評分」這類矛盾資料。</li>
+          <li data-i18n="pain3">豁免名單混入分母、每週重複催辦：試用期或長假員工混在進度表內令完成率失真，缺乏冷卻期亦會對尚未到期的同事造成滋擾。</li>
+        </ul>
+      </article>
+      <article class="card card-accent">
+        <h2 data-i18n="solTitle">本範本的實用治理設計</h2>
+        <ul class="clean-list">
+          <li data-i18n="sol1">標準 3 步閉環與責任分流：依序追蹤「① 員工自評 → ② 主管評分 → ③ 員工確認」，將待員工處理與待主管處理分開統計。</li>
+          <li data-i18n="sol2">前置 8 項資料檢核與矛盾攔截：先捉出重複工號、空白關鍵欄、缺日期與 C01–C03 前後矛盾；異常個案只通知 HR 覆核，絕不亂發提醒。</li>
+          <li data-i18n="sol3">按階段截止日與冷卻期低滋擾催辦：只計算 Active 合資格員工，並按當前卡關階段比對到期日，僅對「臨近到期／已逾期」且已過冷卻期者排程跟進。</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Interactive Sandbox -->
+    <section class="simulator card" aria-labelledby="simHeading">
+      <div class="sim-header">
+        <h2 id="simHeading" data-i18n="simTitle">互動體驗沙盒：50 人虛擬中小企評核進度與異常攔截</h2>
+        <p class="subtext" data-i18n="simSub">免登入、免上傳任何公司資料。點選下方五個真實管理情境，或直接調整「基準日期」與門檻，即時體驗進度統計、矛盾攔截與催辦名單篩選（全程於瀏覽器本地運算，無資料外傳）。</p>
+      </div>
+
+      <div class="scenario-bar" id="scenarioBar" role="group" aria-label="Simulation scenarios">
+        <button type="button" class="scenario-btn active" data-scenario="s1" aria-pressed="true" data-i18n="btnS1">情境 1：基準全貌（含 2 筆矛盾）</button>
+        <button type="button" class="scenario-btn" data-scenario="s2" aria-pressed="false" data-i18n="btnS2">情境 2：異常資料攔截（C01–C03）</button>
+        <button type="button" class="scenario-btn" data-scenario="s3" aria-pressed="false" data-i18n="btnS3">情境 3：週期中段（臨近到期預警）</button>
+        <button type="button" class="scenario-btn" data-scenario="s4" aria-pressed="false" data-i18n="btnS4">情境 4：逾期高峰與冷卻期防洗版</button>
+        <button type="button" class="scenario-btn" data-scenario="s5" aria-pressed="false" data-i18n="btnS5">情境 5：全部達標（可轉交校準）</button>
+      </div>
+
+      <div class="control-strip">
+        <label class="ctrl-item">
+          <span data-i18n="lblAsOf">基準日期 (As-of Date)：</span>
+          <input type="date" id="asOfDate" class="cell-input-date" value="2026-12-18">
+        </label>
+        <label class="ctrl-item">
+          <span data-i18n="lblDueSoonDays">臨近到期門檻 (日)：</span>
+          <input type="number" id="dueSoonDays" class="cell-input" min="1" max="30" value="7">
+        </label>
+        <label class="ctrl-item">
+          <span data-i18n="lblCooldownDays">催辦冷卻期 (日)：</span>
+          <input type="number" id="cooldownDays" class="cell-input" min="1" max="30" value="7">
+        </label>
+        <button type="button" id="btnReset" class="btn-outline" data-i18n="btnReset">重設預設情境</button>
+      </div>
+
+      <div class="sim-grid" aria-live="polite">
+        <div class="panel">
+          <h3 data-i18n="panelProgress">1. 整體進度與合資格分母</h3>
+          <div class="kv">
+            <span data-i18n="lblTotalRows">匯入總筆數（Active / 豁免 / 待確認）</span>
+            <strong id="simTotalBreakdown">50 (42 / 5 / 3)</strong>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblCompleted">3/3 全部完成（可交 HR）</span>
+            <strong id="simCompleted">12 / 42</strong>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblCompRate">合資格員工完成率</span>
+            <span id="simCompPill" class="pill pill-warn">28.6%</span>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblExcludedNote">已排除非 Active 人數</span>
+            <span id="simExcludedCount">8</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span data-i18n="lblCompBar">3/3 閉環完成進度</span>
+              <span id="simCompText">28.6%</span>
+            </div>
+            <div class="progress-track">
+              <div id="simCompFill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="panelRouting">2. 責任分流與低滋擾催辦預覽</h3>
+          <div class="kv">
+            <span data-i18n="lblStage1">① 待員工自評（應追員工）</span>
+            <strong id="simStage1">9</strong>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblStage2">② 待主管評分（應追主管）</span>
+            <strong id="simStage2">10</strong>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblStage3">③ 待員工確認（應追員工）</span>
+            <strong id="simStage3">9</strong>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblEligibleRemind">符合 Step 3 條件可派發提醒</span>
+            <span id="simEligibleRemind" class="pill pill-warn">23</span>
+          </div>
+          <div class="kv">
+            <span data-i18n="lblCooldownSkip">冷卻期內暫緩重複催辦</span>
+            <span id="simCooldownSkip">0</span>
+          </div>
+          <p class="micro-note" id="simDispatchNote"></p>
+        </div>
+
+        <div class="panel">
+          <h3 data-i18n="panelDq">3. 前置資料品質與異常攔截（8 項檢查）</h3>
+          <ul id="simDqList" class="trigger-list"></ul>
+          <div id="simSlaChips" class="dist-chips"></div>
+        </div>
+      </div>
+
+      <div class="explain-box">
+        <p><strong data-i18n="lblPlainTakeaway">管理與業務重點：</strong> <span id="simPlain"></span></p>
+        <p><strong data-i18n="lblTechTakeaway">底層規則與流程機制：</strong> <span id="simTech"></span></p>
+      </div>
+    </section>
+
+    <!-- Collapsible Workbench: Practical Operational Views & Downloads -->
+    <section class="deep-dive" aria-labelledby="workbenchHeading">
+      <h2 id="workbenchHeading" data-i18n="workbenchTitle">分層監察視圖、逐人互動試算與範本下載</h2>
+
+      <details open>
+        <summary data-i18n="detDeptTitle">1. 管理層大盤：六個部門進度與 SLA 風險（Summary_ByDept）</summary>
+        <div class="details-body">
+          <p class="subtext" data-i18n="detDeptDesc">僅計入 Cycle_Status = Active 的合資格員工，一眼分辨哪個部門卡在員工自評、主管評分，或已出現逾期與矛盾資料。</p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thDept">部門</th>
+                <th class="center" data-i18n="thActive">Active 人數</th>
+                <th class="center" data-i18n="thS1Short">① 待自評</th>
+                <th class="center" data-i18n="thS2Short">② 待評分</th>
+                <th class="center" data-i18n="thS3Short">③ 待確認</th>
+                <th class="center" data-i18n="thDoneShort">3/3 完成</th>
+                <th class="num" data-i18n="thRate">完成率</th>
+                <th class="center" data-i18n="thContra">狀態矛盾</th>
+                <th class="center" data-i18n="thOverdue">已逾期</th>
+                <th data-i18n="thDeptHealth">狀態提示</th>
+              </tr>
+            </thead>
+            <tbody id="deptTableBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="detMgrTitle">2. HR 追主管專用：八位評審人責任分拆（Summary_ByManager）</summary>
+        <div class="details-body">
+          <div class="toolbar">
+            <label for="reviewerTypeFilter" class="filter-label">
+              <span data-i18n="lblRevTypeFilter">篩選評審人類型：</span>
+              <select id="reviewerTypeFilter" class="cell-select"></select>
+            </label>
+            <span class="subtext-inline" data-i18n="mgrHint">主管評分完成率只以「已交自評且非矛盾」個案為分母，避免將員工未交自評歸咎於主管。</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thRevId">編號</th>
+                <th data-i18n="thRevName">評審人</th>
+                <th class="center" data-i18n="thRevType">類型</th>
+                <th class="center" data-i18n="thActive">Active 人數</th>
+                <th class="center" data-i18n="thMgrS1">① 待自評 (追員工)</th>
+                <th class="center" data-i18n="thMgrS2">② 待評分 (追主管)</th>
+                <th class="center" data-i18n="thMgrS3">③ 待確認 (追員工)</th>
+                <th class="center" data-i18n="thDoneShort">3/3 完成</th>
+                <th class="num" data-i18n="thMgrRate">主管評分完成率</th>
+                <th class="center" data-i18n="thContra">矛盾數</th>
+                <th class="center" data-i18n="thOverdue">已逾期</th>
+              </tr>
+            </thead>
+            <tbody id="mgrTableBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="detEmpTitle">3. 逐人互動明細表：50 名合成員工即時勾選測試（ActionList_ByEmployee）</summary>
+        <div class="details-body">
+          <div class="toolbar">
+            <div class="filter-group">
+              <label for="deptFilter" class="filter-label">
+                <span data-i18n="lblDeptFilter">部門：</span>
+                <select id="deptFilter" class="cell-select"></select>
+              </label>
+              <label for="statusFilter" class="filter-label">
+                <span data-i18n="lblStatusFilter">狀態：</span>
+                <select id="statusFilter" class="cell-select"></select>
+              </label>
+            </div>
+            <span class="subtext-inline" data-i18n="empHint">可直接勾選 3 個完成方格或修改上次催辦日，測試狀態機與矛盾攔截即時反應。</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thEmpId">編號</th>
+                <th data-i18n="thEmpName">員工</th>
+                <th class="center" data-i18n="thDeptShort">部門</th>
+                <th data-i18n="thRevShort">評審人</th>
+                <th class="center" data-i18n="thCycleStatus">週期資格</th>
+                <th class="center" data-i18n="thChk1">自評</th>
+                <th class="center" data-i18n="thChk2">評分</th>
+                <th class="center" data-i18n="thChk3">確認</th>
+                <th data-i18n="thStatusFlag">當前階段 (Status_Flag)</th>
+                <th class="center" data-i18n="thDue">階段截止／逾期</th>
+                <th class="center" data-i18n="thSla">SLA</th>
+                <th data-i18n="thTarget">跟進對象</th>
+                <th class="center" data-i18n="thLastRem">上次催辦日</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="detToolTitle">4. 中小企評核週期試算與標準範本下載</summary>
+        <div class="details-body">
+          <p class="subtext" data-i18n="detToolDesc">輸入貴公司人數、預估豁免比例與評核總日數，於瀏覽器本地估算三階段建議時程與每輪跟進工作量（無資料上傳）。</p>
+          <div class="custom-grid">
+            <label class="field">
+              <span data-i18n="lblCustomN">全公司人數 (N)</span>
+              <input type="number" id="customN" min="5" max="2000" value="120">
+            </label>
+            <label class="field">
+              <span data-i18n="lblCustomExempt">預估豁免／試用比例 (%)</span>
+              <input type="number" id="customExempt" min="0" max="50" step="1" value="10">
+            </label>
+            <label class="field">
+              <span data-i18n="lblCustomDays">評核總週期 (曆日)</span>
+              <input type="number" id="customDays" min="14" max="90" step="1" value="28">
+            </label>
+            <label class="field">
+              <span data-i18n="lblCustomManagers">評審主管人數</span>
+              <input type="number" id="customManagers" min="1" max="300" step="1" value="15">
+            </label>
+          </div>
+          <div id="customOutput" class="explain-box"></div>
+          <div class="action-row">
+            <a class="btn-primary" href="./templates/AppraisalTracker_Template.xlsx" download="AppraisalTracker_Template.xlsx" data-i18n="btnDownloadXlsx">下載去敏化 Excel 範本 (.xlsx)</a>
+            <button type="button" id="btnExportCsv" class="btn-outline" data-i18n="btnExportCsv">匯出目前清單 (.csv · 防公式注入)</button>
+            <a class="btn-outline" href="https://jackylawck.github.io/EnterpriseDemo-MeritCalibration/" target="_blank" rel="noopener noreferrer" data-i18n="btnNextStage">下一階段：二維調薪校準系統 →</a>
+          </div>
+          <p class="micro-note" data-i18n="xlsxRecalcNote">備註：.xlsx 範本僅使用原生 Excel 公式（無 VBA 巨集），包含 5 個工作表與 50 筆合成示範資料，建議以 Microsoft Excel 2021 / Microsoft 365 或 LibreOffice Calc 開啟。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Technical Layer: Blueprints, Regulatory Matrix & Security Posture -->
+    <section class="deep-dive" aria-labelledby="deepHeading">
+      <h2 id="deepHeading" data-i18n="deepTitle">底層技術規格、法規適用性與資安邊界</h2>
+
+      <details open>
+        <summary data-i18n="det1Title">1. 資料合約、流程示意與治理文件（Schemas, Flows & Docs）</summary>
+        <div class="details-body">
+          <p data-i18n="det1Desc">所有欄位契約、狀態機規則與自動化參考均以脫敏格式公開，方便技術人員直接驗證或對接現有 Microsoft 365 環境：</p>
+          <ul class="clean-list">
+            <li><a href="./schemas/raw-export.schema.json">schemas/raw-export.schema.json</a> — <span data-i18n="linkRawSchema">RawExport 13 欄條件式必填 JSON Schema（Draft 2020-12）</span></li>
+            <li><a href="./schemas/workflow-rules.schema.json">schemas/workflow-rules.schema.json</a> — <span data-i18n="linkRulesSchema">3 步狀態機、C01–C03 矛盾規則與 SLA 標籤 JSON Schema</span></li>
+            <li><a href="./flows/reminder-flow.sample.json">flows/reminder-flow.sample.json</a> — <span data-i18n="linkFlowSample">低滋擾每週催辦流程示意檔（非直接匯入，排除異常記錄並含 7 日冷卻期）</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-AppraisalTracker/blob/main/flows/appraisal-tracking-flow.md" target="_blank" rel="noopener noreferrer">flows/appraisal-tracking-flow.md</a> — <span data-i18n="linkFlowDoc">5 步運作流程與 ActionList_ByEmployee 12 欄欄位契約</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-AppraisalTracker/blob/main/docs/GOVERNANCE_AND_APPLICABILITY.md" target="_blank" rel="noopener noreferrer">docs/GOVERNANCE_AND_APPLICABILITY.md</a> — <span data-i18n="linkGovDoc">中外法規與 ISO 標準適用性評估、非 AI 聲明與部署自查清單</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-AppraisalTracker/blob/main/docs/COPILOT_PLAYBOOK.md" target="_blank" rel="noopener noreferrer">docs/COPILOT_PLAYBOOK.md</a> — <span data-i18n="linkCopilotDoc">選用 M365 Copilot 自助建表指令參考（不影響離線核心運作）</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-AppraisalTracker/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> — <span data-i18n="linkSecDoc">示範資料聲明、部署權限建議與異常回報方式</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="det2Title">2. 國際標準與法規適用性矩陣</summary>
+        <div class="details-body">
+          <p data-i18n="det2Disclaimer">本專案為確定性、非 AI 之流程參考範本，並非已獲認證之管理體系。以下客觀區分「現有合成 Demo」與「企業採用真實資料部署」的實際適用邊界，不作過度宣稱：</p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thFramework">法規／標準</th>
+                <th data-i18n="thApplicability">適用定性</th>
+                <th data-i18n="thRationale">實務評估與責任邊界說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="fw1Name">ISO/IEC 27001:2022（資訊安全）</td>
+                <td><span class="pill pill-ok" data-i18n="fw1Status">設計參考／機構 ISMS 管控</span></td>
+                <td data-i18n="fw1Note">範本採資料最小化、零對外傳輸（CSP）與防 CSV 公式注入；企業存放真實追蹤表時，須透過現有 M365 存取權限（RBAC）、多重要素驗證與 SharePoint 權限隔離保護檔案。</td>
+              </tr>
+              <tr>
+                <td data-i18n="fw2Name">ISO/IEC 27701:2025 / 香港 PDPO / GDPR / 內地個保法</td>
+                <td><span class="pill pill-warn" data-i18n="fw2Status">現有 Demo 不適用／真實部署視法域適用</span></td>
+                <td data-i18n="fw2Note">本公開頁僅含合成資料且不收集個資；若企業將範本套用於真實員工進度追蹤，須依適用法域遵從收集目的限制、準確性、安全管控與保留期限規定，並避免將薪資、警告或健康／休假細節混入追蹤表。</td>
+              </tr>
+              <tr>
+                <td data-i18n="fw3Name">EU AI Act / ISO/IEC 42001:2023</td>
+                <td><span class="pill pill-neutral" data-i18n="fw3Status">不適用（非 AI 系統）</span></td>
+                <td data-i18n="fw3Note">核心範本僅使用明確的 Excel 公式與 JSON Schema 規則，不含機器學習或生成式 AI 決策模型；僅於機構員工額外選用 M365 Copilot 輔助排版時，才須依機構既有 AI 政策管控。</td>
+              </tr>
+              <tr>
+                <td data-i18n="fw4Name">國家網信辦 AI 相關規定</td>
+                <td><span class="pill pill-neutral" data-i18n="fw4Status">不適用（Out of Scope）</span></td>
+                <td data-i18n="fw4Note">不提供生成式 AI、深度合成或演算法推薦服務；如實際部署涉及中國內地員工個人信息或跨境傳輸，則由採用企業另行依《個人信息保護法》路徑評估。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="det3Title">3. 展示頁資安防護與靜態代管邊界（Security Posture）</summary>
+        <div class="details-body">
+          <ul class="clean-list">
+            <li data-i18n="sec1">嚴格內容安全政策（CSP）：設定 default-src 'none' 並顯式封鎖 connect-src、object-src 與 media-src，零 unsafe-inline，亦無任何外部 CDN、字體或追蹤請求。</li>
+            <li data-i18n="sec2">零持久化與 DOM 注入防護：不設 Cookie、localStorage 或 sessionStorage；合成資料、規則與字典均經深層凍結（Object.freeze）唯讀，全站僅使用 textContent 與安全 DOM API，杜絕 innerHTML 注入面。</li>
+            <li data-i18n="sec3">CSV 公式注入防護與代管邊界：匯出 CSV 自動將 = + - @ 等危險開頭字元加上單引號轉義；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），故不在 meta 宣告無效指令，企業自建內網部署時應於反向代理層補齊。</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <p data-i18n="footerLeft">© 2026 EnterpriseDemo-AppraisalTracker • Sanitized Non-AI Reference Implementation (v1.1.1) • MIT License</p>
+        <p class="disclaimer" data-i18n="footerDisclaimer">免責聲明：本專案為中小企評核事中監察與流程治理參考範本（Demo-Form-AT01），頁面內所有員工姓名、編號與進度均為合成示範資料，不構成法律、合規認證或審計意見。</p>
+      </div>
+      <a href="https://github.com/jackylawck/EnterpriseDemo-AppraisalTracker" target="_blank" rel="noopener noreferrer" data-i18n="footerLink">查看 GitHub 原始碼與技術文件</a>
+    </div>
+  </footer>
+</body>
+</html>
